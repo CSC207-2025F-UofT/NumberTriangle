@@ -1,3 +1,10 @@
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.util.List;
+import java.util.ArrayList;
+
 import java.io.*;
 
 /**
@@ -88,8 +95,15 @@ public class NumberTriangle {
      *
      */
     public int retrieve(String path) {
-        // TODO implement this method
-        return -1;
+        NumberTriangle current = this;  // start at the top
+        for (char step : path.toCharArray()) {
+            if (step == 'l') {
+                current = current.left;
+            } else if (step == 'r') {
+                current = current.right;
+            }
+        }
+        return current.root;
     }
 
     /** Read in the NumberTriangle structure from a file.
@@ -106,30 +120,44 @@ public class NumberTriangle {
     public static NumberTriangle loadTriangle(String fname) throws IOException {
         // open the file and get a BufferedReader object whose methods
         // are more convenient to work with when reading the file contents.
-        InputStream inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
+        InputStream inputStream = NumberTriangle.class.getResourceAsStream("/" + fname);
+        if (inputStream == null) {
+            throw new FileNotFoundException("Resource not found: " + fname);
+        }
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
-
-        // TODO define any variables that you want to use to store things
-
-        // will need to return the top of the NumberTriangle,
-        // so might want a variable for that.
-        NumberTriangle top = null;
-
+        List<List<NumberTriangle>> rows = new ArrayList<>();
         String line = br.readLine();
+
         while (line != null) {
+            // Trim and split the numbers in the current line
+            String[] numbers = line.trim().split("\\s+");
+            List<NumberTriangle> currentRow = new ArrayList<>();
 
-            // remove when done; this line is included so running starter code prints the contents of the file
-            System.out.println(line);
+            // Create NumberTriangle objects for this row
+            for (String num : numbers) {
+                currentRow.add(new NumberTriangle(Integer.parseInt(num)));
+            }
 
-            // TODO process the line
+            // Link the previous row’s nodes to the current row’s children
+            if (!rows.isEmpty()) {
+                List<NumberTriangle> prevRow = rows.get(rows.size() - 1);
+                for (int i = 0; i < prevRow.size(); i++) {
+                    prevRow.get(i).setLeft(currentRow.get(i));
+                    prevRow.get(i).setRight(currentRow.get(i + 1));
+                }
+            }
 
-            //read the next line
-            line = br.readLine();
+            rows.add(currentRow);
+            line = br.readLine();  // move to next line
         }
+
         br.close();
-        return top;
+
+        // Return the topmost NumberTriangle
+        return rows.isEmpty() ? null : rows.get(0).get(0);
     }
+
 
     public static void main(String[] args) throws IOException {
 

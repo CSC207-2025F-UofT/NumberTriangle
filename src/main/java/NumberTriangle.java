@@ -97,7 +97,6 @@ public class NumberTriangle {
             } else {
                 return -1;
             }
-
             if (current == null) {
                 return -1;
             }

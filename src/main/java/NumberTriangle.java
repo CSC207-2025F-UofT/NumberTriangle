@@ -1,4 +1,6 @@
 import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * This is the provided NumberTriangle class to be used in this coding task.
@@ -88,10 +90,28 @@ public class NumberTriangle {
      *
      */
     public int retrieve(String path) {
-        // TODO implement this method
-        return -1;
-    }
+        // Done implement this method
+        NumberTriangle current = this;
+        if (path == null || path.isEmpty()) {
+            return current.getRoot();
+        }
+        for (char direction : path.toCharArray()) {
+            if (current == null) {
+                throw new IllegalArgumentException("Path is longer than the tree height or leads to a non-existent node.");
+            }
 
+            if (direction == 'l') {
+                current = current.left;
+            } else if (direction == 'r') {
+                current = current.right;
+            } else {
+                // Handle unexpected characters, although the prompt assumes 'l' or 'r'.
+                throw new IllegalArgumentException("Invalid character in path: " + direction);
+            }
+        }
+        return current.getRoot();
+    }
+// Implemented loadTriangle() as part of Issue #1
     /** Read in the NumberTriangle structure from a file.
      *
      * You may assume that it is a valid format with a height of at least 1,
@@ -104,32 +124,45 @@ public class NumberTriangle {
      * @throws IOException may naturally occur if an issue reading the file occurs
      */
     public static NumberTriangle loadTriangle(String fname) throws IOException {
-        // open the file and get a BufferedReader object whose methods
-        // are more convenient to work with when reading the file contents.
+        // Open resource
         InputStream inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
+        if (inputStream == null) {
+            throw new FileNotFoundException("Resource not found: " + fname);
+        }
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
-
-        // TODO define any variables that you want to use to store things
-
-        // will need to return the top of the NumberTriangle,
-        // so might want a variable for that.
-        NumberTriangle top = null;
+        // Collect rows of nodes
+        List<List<NumberTriangle>> levels = new ArrayList<>();
 
         String line = br.readLine();
         while (line != null) {
-
-            // remove when done; this line is included so running starter code prints the contents of the file
-            System.out.println(line);
-
-            // TODO process the line
-
-            //read the next line
+            line = line.trim();
+            if (!line.isEmpty()) {
+                String[] toks = line.split("\\s+");              // numbers separated by spaces
+                List<NumberTriangle> row = new ArrayList<>(toks.length);
+                for (String t : toks) {
+                    row.add(new NumberTriangle(Integer.parseInt(t)));
+                }
+                levels.add(row);
+            }
             line = br.readLine();
         }
         br.close();
-        return top;
+
+        // Link children: for each node at (r, j), left -> (r+1, j), right -> (r+1, j+1)
+        for (int r = 0; r < levels.size() - 1; r++) {
+            List<NumberTriangle> cur  = levels.get(r);
+            List<NumberTriangle> next = levels.get(r + 1);
+            for (int j = 0; j < cur.size(); j++) {
+                cur.get(j).setLeft(next.get(j));
+                cur.get(j).setRight(next.get(j + 1));
+            }
+        }
+
+        // Top of the triangle is the first node of the first row
+        return levels.get(0).get(0);
     }
+
 
     public static void main(String[] args) throws IOException {
 

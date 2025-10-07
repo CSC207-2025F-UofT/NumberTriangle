@@ -1,4 +1,5 @@
 import java.io.*;
+import java.util.*;
 
 /**
  * This is the provided NumberTriangle class to be used in this coding task.
@@ -64,6 +65,21 @@ public class NumberTriangle {
      */
     public void maxSumPath() {
         // for fun [not for credit]:
+        if (!isLeaf()) {
+            if (left != null) {
+                left.maxSumPath();
+            }
+            if (right != null) {
+                right.maxSumPath();
+            }
+
+            int leftSum = (left != null) ? left.getRoot() : 0;
+            int rightSum = (right != null) ? right.getRoot() : 0;
+
+            root = root + Math.max(leftSum, rightSum);
+            left = null;
+            right = null;
+        }
     }
 
 
@@ -88,8 +104,25 @@ public class NumberTriangle {
      *
      */
     public int retrieve(String path) {
-        // TODO implement this method
-        return -1;
+        // Base case: empty path returns current root
+        if (path.isEmpty()) {
+            return this.root;
+        }
+
+        // Iterative approach
+        NumberTriangle current = this;
+
+        for (int i = 0; i < path.length(); i++) {
+            char direction = path.charAt(i);
+
+            if (direction == 'l') {
+                current = current.left;
+            } else if (direction == 'r') {
+                current = current.right;
+            }
+        }
+
+        return current.root;
     }
 
     /** Read in the NumberTriangle structure from a file.
@@ -109,24 +142,49 @@ public class NumberTriangle {
         InputStream inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
+        // Store all rows as we build them
+        List<List<NumberTriangle>> rows = new ArrayList<>();
 
-        // TODO define any variables that you want to use to store things
-
-        // will need to return the top of the NumberTriangle,
-        // so might want a variable for that.
+        // will need to return the top of the NumberTriangle
         NumberTriangle top = null;
 
         String line = br.readLine();
         while (line != null) {
+            // Split the line by spaces to get individual numbers
+            String[] numbers = line.trim().split("\\s+");
 
-            // remove when done; this line is included so running starter code prints the contents of the file
-            System.out.println(line);
+            // Create a new row of NumberTriangle nodes
+            List<NumberTriangle> currentRow = new ArrayList<>();
 
-            // TODO process the line
+            for (String numStr : numbers) {
+                int value = Integer.parseInt(numStr);
+                currentRow.add(new NumberTriangle(value));
+            }
 
-            //read the next line
+            // If this is the first row, set the top
+            if (rows.isEmpty()) {
+                top = currentRow.get(0);
+            } else {
+                // Connect current row to previous row
+                List<NumberTriangle> prevRow = rows.get(rows.size() - 1);
+
+                for (int i = 0; i < prevRow.size(); i++) {
+                    NumberTriangle parent = prevRow.get(i);
+
+                    // Each parent connects to two children
+                    // Left child is at index i, right child is at index i+1
+                    parent.setLeft(currentRow.get(i));
+                    parent.setRight(currentRow.get(i + 1));
+                }
+            }
+
+            // Add current row to our list of rows
+            rows.add(currentRow);
+
+            // Read the next line
             line = br.readLine();
         }
+
         br.close();
         return top;
     }

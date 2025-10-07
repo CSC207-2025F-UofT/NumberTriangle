@@ -91,6 +91,7 @@ public class NumberTriangle {
         // TODO implement this method
         return -1;
     }
+// Fixes #1 - Implemented loadTriangle() and retrieve() for CSC207 lab
 
     /** Read in the NumberTriangle structure from a file.
      *

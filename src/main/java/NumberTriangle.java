@@ -98,7 +98,7 @@ public class NumberTriangle {
             }
 
             if (current == null) {
-                throw new IllegalArgumentException("Invalid path, this is a non existed node");
+                throw new IllegalArgumentException("Invalid path, this is a non-existed node");
             }
         }
 

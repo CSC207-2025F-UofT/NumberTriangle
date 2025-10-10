@@ -96,10 +96,6 @@ public class NumberTriangle {
             } else if (direction == 'r') {
                 current = current.right;
             }
-
-            if (current == null) {
-                throw new IllegalArgumentException("Invalid path, this is a non-existed node");
-            }
         }
 
         return current.getRoot();
@@ -117,9 +113,35 @@ public class NumberTriangle {
      * @throws IOException may naturally occur if an issue reading the file occurs
      */
     public static NumberTriangle loadTriangle(String fname) throws IOException {
-        // open the file and get a BufferedReader object whose methods
-        // are more convenient to work with when reading the file contents.
-        InputStream inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
+        InputStream inputStream = null;
+
+        inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
+
+        if (inputStream == null) {
+            inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream("resources/" + fname);
+        }
+
+        if (inputStream == null) {
+            try {
+                inputStream = new FileInputStream(fname);
+            } catch (FileNotFoundException e) {
+                // Ignore and try next approach
+            }
+        }
+
+        if (inputStream == null) {
+            try {
+                inputStream = new FileInputStream("resources/" + fname);
+            } catch (FileNotFoundException e) {
+                // Ignore and try next approach
+            }
+        }
+
+        if (inputStream == null) {
+            throw new FileNotFoundException("Could not find file: " + fname +
+                    " (tried as resource, resources/" + fname + ", and as file)");
+        }
+
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
         int lineCount = 0;
@@ -130,13 +152,32 @@ public class NumberTriangle {
         }
 
         br.close();
+
         inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
+        if (inputStream == null) {
+            inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream("resources/" + fname);
+        }
+        if (inputStream == null) {
+            try {
+                inputStream = new FileInputStream(fname);
+            } catch (FileNotFoundException e) {
+                try {
+                    inputStream = new FileInputStream("resources/" + fname);
+                } catch (FileNotFoundException e2) {
+                    throw new FileNotFoundException("File not found after reset: " + fname);
+                }
+            }
+        }
+
         br = new BufferedReader(new InputStreamReader(inputStream));
 
         NumberTriangle[][] triangle = new NumberTriangle[lineCount][];
 
         for (int i = 0; i < lineCount; i++) {
             line = br.readLine();
+            if (line == null) {
+                throw new IOException("Unexpected end of file at line " + i);
+            }
             String[] numbers = line.trim().split("\\s+");
             triangle[i] = new NumberTriangle[numbers.length];
 
@@ -158,12 +199,24 @@ public class NumberTriangle {
     }
 
     public static void main(String[] args) throws IOException {
+        NumberTriangle mt = null;
+        try {
+            mt = NumberTriangle.loadTriangle("input_tree.txt");
+        } catch (FileNotFoundException e) {
+            System.out.println("Failed to load input_tree.txt: " + e.getMessage());
+            return;
+        }
 
-        NumberTriangle mt = NumberTriangle.loadTriangle("input_tree.txt");
+        if (mt == null) {
+            System.out.println("Triangle is null after loading");
+            return;
+        }
 
-        // [not for credit]
-        // you can implement NumberTriangle's maxPathSum method if you want to try to solve
-        // Problem 18 from project Euler [not for credit]
+        System.out.println("Root value: " + mt.getRoot());
+        System.out.println("Left child: " + mt.retrieve("l"));
+        System.out.println("Right child: " + mt.retrieve("r"));
+        System.out.println("Left-left grandchild: " + mt.retrieve("ll"));
+
         mt.maxSumPath();
         System.out.println(mt.getRoot());
     }

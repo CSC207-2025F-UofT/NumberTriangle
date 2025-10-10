@@ -1,4 +1,5 @@
 import java.io.*;
+import java.util.*;
 
 /**
  * This is the provided NumberTriangle class to be used in this coding task.
@@ -88,8 +89,29 @@ public class NumberTriangle {
      *
      */
     public int retrieve(String path) {
-        // TODO implement this method
-        return -1;
+        // DONE implement this method
+        // return -1;
+        NumberTriangle current = this;
+
+        for (int i = 0; i < path.length(); i++) {
+            char direction = path.charAt(i);
+            if (direction == 'l') {
+                if (current.left == null) {
+                    throw new IllegalStateException("Cannot go left - left child is null");
+                }
+                current = current.left;
+            } else if (direction == 'r') {
+                if (current.right == null) {
+                    throw new IllegalStateException("Cannot go right - right child is null");
+                }
+                current = current.right;
+            } else {
+                throw new IllegalArgumentException("Invalid path character: " + direction + ". Only 'l' and 'r' are allowed.");
+            }
+        }
+
+        return current.getRoot();
+
     }
 
     /** Read in the NumberTriangle structure from a file.
@@ -109,8 +131,11 @@ public class NumberTriangle {
         InputStream inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
+        // Store each row of the triangle
+        List<List<NumberTriangle>> rows = new ArrayList<>();
 
-        // TODO define any variables that you want to use to store things
+
+        // DONE define any variables that you want to use to store things
 
         // will need to return the top of the NumberTriangle,
         // so might want a variable for that.
@@ -120,14 +145,45 @@ public class NumberTriangle {
         while (line != null) {
 
             // remove when done; this line is included so running starter code prints the contents of the file
-            System.out.println(line);
+            // System.out.println(line);
 
-            // TODO process the line
+            // DONE process the line
+
+            String[] numbers = line.trim().split("\\s+");
+            List<NumberTriangle> currentRow = new ArrayList<>();
+
+            // Create NumberTriangle objects for each number in this row
+            for (String numStr : numbers) {
+                int num = Integer.parseInt(numStr);
+                currentRow.add(new NumberTriangle(num));
+            }
+            rows.add(currentRow);
 
             //read the next line
             line = br.readLine();
         }
         br.close();
+
+        // Set the top of the triangle
+        if (!rows.isEmpty()) {
+            top = rows.get(0).get(0);
+        }
+
+        // Now connect the nodes to form the triangle structure
+        for (int i = 0; i < rows.size() - 1; i++) {
+            List<NumberTriangle> currentRow = rows.get(i);
+            List<NumberTriangle> nextRow = rows.get(i + 1);
+
+            for (int j = 0; j < currentRow.size(); j++) {
+                NumberTriangle currentNode = currentRow.get(j);
+                // Each node in current row connects to two nodes in next row
+                currentNode.setLeft(nextRow.get(j));
+                currentNode.setRight(nextRow.get(j + 1));
+            }
+        }
+
+
+
         return top;
     }
 

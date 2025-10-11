@@ -1,4 +1,5 @@
 import java.io.*;
+import java.util.*;
 
 /**
  * This is the provided NumberTriangle class to be used in this coding task.
@@ -109,32 +110,42 @@ public class NumberTriangle {
         InputStream inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
-
-        // TODO define any variables that you want to use to store things
-
         // will need to return the top of the NumberTriangle,
         // so might want a variable for that.
-        NumberTriangle top = null;
+        List<List<NumberTriangle>> levels = Collections.singletonList(new ArrayList<NumberTriangle>());
 
         String line = br.readLine();
         while (line != null) {
 
-            // remove when done; this line is included so running starter code prints the contents of the file
-            System.out.println(line);
+            String[] parts = line.trim().split("\\s+");
+            ArrayList<NumberTriangle> currLevel = new ArrayList<>();
 
-            // TODO process the line
+            for (String part : parts) {
+                int value = Integer.parseInt(part);
+                currLevel.add(new NumberTriangle(value));
+            }
+
+            if (!levels.isEmpty()) {
+                ArrayList<NumberTriangle> prevLevel = (ArrayList<NumberTriangle>) levels.get(levels.size() - 1);
+                for (int i = 0; i < prevLevel.size(); i++) {
+                    prevLevel.get(i).setLeft(currLevel.get(i));
+                    prevLevel.get(i).setRight(currLevel.get(i + 1));
+                }
+            }
+
+            levels.add(currLevel);
 
             //read the next line
             line = br.readLine();
         }
         br.close();
-        return top;
+
+        return levels.isEmpty() ? null : levels.get(0).get(0);
     }
 
     public static void main(String[] args) throws IOException {
 
         NumberTriangle mt = NumberTriangle.loadTriangle("input_tree.txt");
-
         // [not for credit]
         // you can implement NumberTriangle's maxPathSum method if you want to try to solve
         // Problem 18 from project Euler [not for credit]

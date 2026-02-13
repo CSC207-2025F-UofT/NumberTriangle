@@ -88,7 +88,15 @@ public class NumberTriangle {
      *
      */
     public int retrieve(String path) {
-        // TODO implement this method
+        if (path.isEmpty()) {
+            return root;
+        }
+        if (path.charAt(0) == 'l') {
+            return left.retrieve(path.substring(1));
+        }
+        if (path.charAt(0) == 'r') {
+            return right.retrieve(path.substring(1));
+        }
         return -1;
     }
 
@@ -109,8 +117,7 @@ public class NumberTriangle {
         InputStream inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
-
-        // TODO define any variables that you want to use to store things
+        NumberTriangle[] prevRow = null;
 
         // will need to return the top of the NumberTriangle,
         // so might want a variable for that.
@@ -118,11 +125,28 @@ public class NumberTriangle {
 
         String line = br.readLine();
         while (line != null) {
+            String[] parts = line.split(" ");
+            NumberTriangle[] currentRow = new NumberTriangle[parts.length];
+
+            for (int i = 0; i < parts.length; i++) {
+                int value = Integer.parseInt(parts[i]);
+                currentRow[i] = new NumberTriangle(value);
+            }
+
+            if (prevRow != null) {
+                for (int i = 0; i < prevRow.length; i++) {
+                    prevRow[i].setLeft(currentRow[i]);
+                    prevRow[i].setRight(currentRow[i + 1]);
+                }
+            } else {
+                top = currentRow[0];
+            }
+
+            prevRow = currentRow;
 
             // remove when done; this line is included so running starter code prints the contents of the file
             System.out.println(line);
 
-            // TODO process the line
 
             //read the next line
             line = br.readLine();
